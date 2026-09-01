@@ -30,7 +30,7 @@ class AboutPage extends StatelessWidget {
                     appName: 'Bike Rental Manager',
                     version: version,
                     buildNumber: buildNumber,
-                    developer: 'YEABSIRA ABA',
+                    developer: 'YEABSIRA BELETE',
                     description:
                         'Bike Rental Manager is an offline-first application designed to help bike rental businesses efficiently manage bikes, rentals, reports, exports, and backups.',
                     features: const [

@@ -45,8 +45,9 @@ class StorageService {
 
     if (_isAndroid) {
       try {
-        final dynamic result =
-            await _folderChannel.invokeMethod<String>('pickPersistentDirectory');
+        final dynamic result = await _folderChannel.invokeMethod<String>(
+          'pickPersistentDirectory',
+        );
         if (result is String && result.trim().isNotEmpty) {
           selected = result;
         }
@@ -94,10 +95,7 @@ class StorageService {
     if (root.startsWith('content://') && _isAndroid) {
       final dynamic resolved = await _folderChannel.invokeMethod<String>(
         'ensureBackupFolder',
-        {
-          'root': root,
-          'folderNames': backupSubfolders,
-        },
+        {'root': root, 'folderNames': backupSubfolders},
       );
       if (resolved is String) return resolved;
       throw StateError('Unable to resolve backup folder.');
@@ -122,14 +120,12 @@ class StorageService {
 
       if (_isAndroid) {
         try {
-          final dynamic result =
-              await _folderChannel.invokeMethod<String>('getDisplayPath', {
-            'root': root,
-            'folderNames': backupSubfolders,
-          });
+          final dynamic result = await _folderChannel.invokeMethod<String>(
+            'getDisplayPath',
+            {'root': root, 'folderNames': backupSubfolders},
+          );
           if (result is String) return result;
-        } catch (_) {
-        }
+        } catch (_) {}
       }
 
       if (root.startsWith('content://')) return root;
@@ -152,13 +148,13 @@ class StorageService {
 
     if (_isAndroid) {
       try {
-        final dynamic result =
-            await _folderChannel.invokeMethod<String>('copyFileToBackup', {
-          'sourceFilePath': sourceFilePath,
-          'root': root,
-          'folderNames': backupSubfolders,
-          'fileName': fileName,
-        });
+        final dynamic result = await _folderChannel
+            .invokeMethod<String>('copyFileToBackup', {
+              'sourceFilePath': sourceFilePath,
+              'root': root,
+              'folderNames': backupSubfolders,
+              'fileName': fileName,
+            });
         if (result is String) return result;
         throw FileSystemException('Backup copy returned no destination.');
       } on PlatformException catch (error) {
@@ -212,20 +208,21 @@ class StorageService {
 
     if (_isAndroid) {
       try {
-        final dynamic result =
-            await _folderChannel.invokeMethod<List<dynamic>>('listBackupFiles', {
-          'root': root,
-          'folderNames': backupSubfolders,
-        });
+        final dynamic result = await _folderChannel.invokeMethod<List<dynamic>>(
+          'listBackupFiles',
+          {'root': root, 'folderNames': backupSubfolders},
+        );
         if (result is List) {
           return result
               .whereType<Map<dynamic, dynamic>>()
-              .map((map) => BackupEntry(
-                    path: map['path'] as String? ?? '',
-                    name: map['name'] as String? ?? '',
-                    size: (map['size'] as num?)?.toInt() ?? 0,
-                    lastModified: (map['lastModified'] as num?)?.toInt() ?? 0,
-                  ))
+              .map(
+                (map) => BackupEntry(
+                  path: map['path'] as String? ?? '',
+                  name: map['name'] as String? ?? '',
+                  size: (map['size'] as num?)?.toInt() ?? 0,
+                  lastModified: (map['lastModified'] as num?)?.toInt() ?? 0,
+                ),
+              )
               .toList();
         }
       } catch (_) {
@@ -251,12 +248,14 @@ class StorageService {
       if (!name.endsWith('.db')) continue;
       if (name.startsWith('auto_backup_before_restore_')) continue;
       final stat = await item.stat();
-      result.add(BackupEntry(
-        path: item.path,
-        name: name,
-        size: stat.size,
-        lastModified: stat.modified.millisecondsSinceEpoch,
-      ));
+      result.add(
+        BackupEntry(
+          path: item.path,
+          name: name,
+          size: stat.size,
+          lastModified: stat.modified.millisecondsSinceEpoch,
+        ),
+      );
     }
     return result;
   }
@@ -273,8 +272,7 @@ class StorageService {
           'fileName': fileName,
         });
         return;
-      } catch (_) {
-      }
+      } catch (_) {}
     }
 
     final file = File(filePathOrUri);
@@ -283,8 +281,9 @@ class StorageService {
         await file.delete();
       } catch (_) {}
     }
-    final metadataFile =
-        File(filePathOrUri.replaceAll('.db', '_metadata.json'));
+    final metadataFile = File(
+      filePathOrUri.replaceAll('.db', '_metadata.json'),
+    );
     if (await metadataFile.exists()) {
       try {
         await metadataFile.delete();
@@ -308,21 +307,19 @@ class StorageService {
         root.trim().isNotEmpty &&
         (root.startsWith('content://') ||
             backupFilePathOrUri.startsWith('content://'))) {
-      final dynamic effectiveRoot =
-          root.trim().isNotEmpty ? root : '';
+      final dynamic effectiveRoot = root.trim().isNotEmpty ? root : '';
       try {
-        final dynamic resolved =
-            await _folderChannel.invokeMethod<String>('copyBackupToCache', {
-          'root': effectiveRoot is String ? effectiveRoot : '',
-          'folderNames': backupSubfolders,
-          'fileName': fileName,
-          'cacheDir': restoreCache.path,
-        });
+        final dynamic resolved = await _folderChannel
+            .invokeMethod<String>('copyBackupToCache', {
+              'root': effectiveRoot is String ? effectiveRoot : '',
+              'folderNames': backupSubfolders,
+              'fileName': fileName,
+              'cacheDir': restoreCache.path,
+            });
         if (resolved is String && resolved.isNotEmpty) {
           return resolved;
         }
-      } catch (_) {
-      }
+      } catch (_) {}
     }
 
     final src = File(backupFilePathOrUri);
@@ -342,17 +339,21 @@ class StorageService {
 
     if (_isAndroid && root.startsWith('content://')) {
       try {
-        final dynamic result =
-            await _folderChannel.invokeMethod<String>('copyFileToBackup', {
-          'sourceFilePath': sourceFilePath,
-          'root': root,
-          'folderNames': backupSubfolders,
-          'fileName': fileName,
-        });
+        final dynamic result = await _folderChannel
+            .invokeMethod<String>('copyFileToBackup', {
+              'sourceFilePath': sourceFilePath,
+              'root': root,
+              'folderNames': backupSubfolders,
+              'fileName': fileName,
+            });
         if (result is String) return result;
-        throw FileSystemException('Emergency backup copy returned no destination.');
+        throw FileSystemException(
+          'Emergency backup copy returned no destination.',
+        );
       } on PlatformException catch (error) {
-        throw FileSystemException(error.message ?? 'Emergency backup copy failed.');
+        throw FileSystemException(
+          error.message ?? 'Emergency backup copy failed.',
+        );
       }
     }
 
@@ -374,7 +375,9 @@ class StorageService {
 
     if (!_isAndroid) {
       if (root.startsWith('content://')) {
-        throw StateError('Backup folder is not directly accessible on this platform.');
+        throw StateError(
+          'Backup folder is not directly accessible on this platform.',
+        );
       }
       final folder = await backupFolderPath();
       final directory = Directory(folder);
@@ -391,8 +394,7 @@ class StorageService {
         {'path': toOpen},
       );
       if (opened == true) return true;
-    } catch (_) {
-    }
+    } catch (_) {}
 
     final fallback = displayOrPath ?? root;
     await Clipboard.setData(ClipboardData(text: fallback));

@@ -79,7 +79,7 @@ class _RentalNewPageState extends ConsumerState<RentalNewPage> {
                           onChanged: state.isLoading || availableBikes.isEmpty
                               ? null
                               : (value) =>
-                                  setState(() => _selectedBikeId = value),
+                                    setState(() => _selectedBikeId = value),
                           validator: (value) {
                             if (value == null) {
                               return 'Please select an AVAILABLE bike.';

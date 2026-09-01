@@ -87,7 +87,9 @@ class BackupService {
     } on IOException catch (error) {
       final text = error.toString();
       final prefix = 'IOException: ';
-      final clean = text.startsWith(prefix) ? text.substring(prefix.length) : text;
+      final clean = text.startsWith(prefix)
+          ? text.substring(prefix.length)
+          : text;
       return BackupResult.failure(
         message: 'Unable to write backup file: $clean',
       );
@@ -137,12 +139,14 @@ class BackupService {
     final list = <FileSystemEntity>[];
     for (final entry in entries) {
       if (entry.path.startsWith('content://')) {
-        list.add(_VirtualBackupFile(
-          path: entry.path,
-          name: entry.name,
-          sizeBytes: entry.size,
-          lastModified: entry.lastModified,
-        ));
+        list.add(
+          _VirtualBackupFile(
+            path: entry.path,
+            name: entry.name,
+            sizeBytes: entry.size,
+            lastModified: entry.lastModified,
+          ),
+        );
       } else {
         final file = File(entry.path);
         if (await file.exists()) list.add(file);
@@ -283,6 +287,5 @@ class _VirtualBackupFile extends FileSystemEntity {
   Stream<FileSystemEvent> watch({
     int events = FileSystemEvent.all,
     bool recursive = false,
-  }) =>
-      const Stream<FileSystemEvent>.empty();
+  }) => const Stream<FileSystemEvent>.empty();
 }

@@ -40,10 +40,7 @@ class _RentalListPageState extends ConsumerState<RentalListPage> {
     final rentals = state.filteredActiveRentals;
 
     return Scaffold(
-      appBar: navigationAppBar(
-        context,
-        title: const Text('Rental Management'),
-      ),
+      appBar: navigationAppBar(context, title: const Text('Rental Management')),
       body: SafeArea(
         child: state.isLoading
             ? const Center(child: CircularProgressIndicator())
@@ -158,7 +155,7 @@ class RentalCard extends StatelessWidget {
             Row(
               children: [
                 FilledButton.tonal(
-                                  onPressed: () => context.push('/rentals/${rental.id}'),
+                  onPressed: () => context.push('/rentals/${rental.id}'),
                   child: const Text('Details'),
                 ),
                 const SizedBox(width: 8),

@@ -49,253 +49,268 @@ void main() {
   });
 
   group('repository integration coverage', () {
-    test('persists settings, bikes, and rentals through the SQLite repositories', () async {
-      await _resetDatabase();
+    test(
+      'persists settings, bikes, and rentals through the SQLite repositories',
+      () async {
+        await _resetDatabase();
 
-      final settingsRepo = SettingsRepositoryImpl(database: AppDatabase.instance);
-      final bikeRepo = BikeRepositoryImpl(database: AppDatabase.instance);
-      final rentalRepo = RentalRepositoryImpl(database: AppDatabase.instance);
+        final settingsRepo = SettingsRepositoryImpl(
+          database: AppDatabase.instance,
+        );
+        final bikeRepo = BikeRepositoryImpl(database: AppDatabase.instance);
+        final rentalRepo = RentalRepositoryImpl(database: AppDatabase.instance);
 
-      final createdAt = DateTime.utc(2025, 1, 1, 10, 0, 0);
-      final settings = SettingsEntity(
-        businessName: 'Lakeview Bikes',
-        currency: 'ETB',
-        rentalUnit: 'Hour',
-        defaultPrice: 150,
-        phoneNumber: '0911000000',
-        address: 'Addis Ababa',
-        createdAt: createdAt,
-        updatedAt: createdAt,
-      );
+        final createdAt = DateTime.utc(2025, 1, 1, 10, 0, 0);
+        final settings = SettingsEntity(
+          businessName: 'Lakeview Bikes',
+          currency: 'ETB',
+          rentalUnit: 'Hour',
+          defaultPrice: 150,
+          phoneNumber: '0911000000',
+          address: 'Addis Ababa',
+          createdAt: createdAt,
+          updatedAt: createdAt,
+        );
 
-      final settingsId = await settingsRepo.saveSettings(settings);
-      expect(settingsId, greaterThan(0));
+        final settingsId = await settingsRepo.saveSettings(settings);
+        expect(settingsId, greaterThan(0));
 
-      final persistedSettings = await settingsRepo.getSettings();
-      expect(persistedSettings, isNotNull);
-      expect(persistedSettings?.businessName, settings.businessName);
-      expect(persistedSettings?.currency, settings.currency);
-      expect(persistedSettings?.rentalUnit, settings.rentalUnit);
-      expect(persistedSettings?.defaultPrice, settings.defaultPrice);
-      expect(persistedSettings?.phoneNumber, settings.phoneNumber);
-      expect(persistedSettings?.address, settings.address);
+        final persistedSettings = await settingsRepo.getSettings();
+        expect(persistedSettings, isNotNull);
+        expect(persistedSettings?.businessName, settings.businessName);
+        expect(persistedSettings?.currency, settings.currency);
+        expect(persistedSettings?.rentalUnit, settings.rentalUnit);
+        expect(persistedSettings?.defaultPrice, settings.defaultPrice);
+        expect(persistedSettings?.phoneNumber, settings.phoneNumber);
+        expect(persistedSettings?.address, settings.address);
 
-      final bike = BikeEntity(
-        bikeId: 'BK-100',
-        availabilityStatus: 'AVAILABLE',
-        note: 'Ready for rental',
-        createdAt: createdAt,
-        updatedAt: createdAt,
-      );
+        final bike = BikeEntity(
+          bikeId: 'BK-100',
+          availabilityStatus: 'AVAILABLE',
+          note: 'Ready for rental',
+          createdAt: createdAt,
+          updatedAt: createdAt,
+        );
 
-      final bikeId = await bikeRepo.createBike(bike);
-      expect(bikeId, greaterThan(0));
+        final bikeId = await bikeRepo.createBike(bike);
+        expect(bikeId, greaterThan(0));
 
-      final createdBike = await bikeRepo.getBikeById(bikeId);
-      expect(createdBike, isNotNull);
-      expect(createdBike?.bikeId, 'BK-100');
+        final createdBike = await bikeRepo.getBikeById(bikeId);
+        expect(createdBike, isNotNull);
+        expect(createdBike?.bikeId, 'BK-100');
 
-      final updatedBike = BikeEntity(
-        id: createdBike!.id,
-        bikeId: 'BK-100',
-        availabilityStatus: 'RENTED',
-        note: 'Rented',
-        createdAt: createdAt,
-        updatedAt: createdAt,
-      );
-      await bikeRepo.updateBike(updatedBike);
-      final afterUpdate = await bikeRepo.getBikeById(bikeId);
-      expect(afterUpdate?.availabilityStatus, 'RENTED');
+        final updatedBike = BikeEntity(
+          id: createdBike!.id,
+          bikeId: 'BK-100',
+          availabilityStatus: 'RENTED',
+          note: 'Rented',
+          createdAt: createdAt,
+          updatedAt: createdAt,
+        );
+        await bikeRepo.updateBike(updatedBike);
+        final afterUpdate = await bikeRepo.getBikeById(bikeId);
+        expect(afterUpdate?.availabilityStatus, 'RENTED');
 
-      final rental = RentalEntity(
-        bikeId: createdBike.id!,
-        customerName: 'Alice',
-        startTime: createdAt,
-        durationMinutes: 60,
-        pricePerUnit: 150,
-        totalAmount: 9000,
-        status: 'ACTIVE',
-        notes: 'daily rental',
-        createdAt: createdAt,
-        updatedAt: createdAt,
-      );
+        final rental = RentalEntity(
+          bikeId: createdBike.id!,
+          customerName: 'Alice',
+          startTime: createdAt,
+          durationMinutes: 60,
+          pricePerUnit: 150,
+          totalAmount: 9000,
+          status: 'ACTIVE',
+          notes: 'daily rental',
+          createdAt: createdAt,
+          updatedAt: createdAt,
+        );
 
-      final rentalId = await rentalRepo.createRental(rental);
-      expect(rentalId, greaterThan(0));
+        final rentalId = await rentalRepo.createRental(rental);
+        expect(rentalId, greaterThan(0));
 
-      final activeRentals = await rentalRepo.getActiveRentals();
-      expect(activeRentals, hasLength(1));
-      expect(activeRentals.first.customerName, 'Alice');
+        final activeRentals = await rentalRepo.getActiveRentals();
+        expect(activeRentals, hasLength(1));
+        expect(activeRentals.first.customerName, 'Alice');
 
-      final completedRental = RentalEntity(
-        id: rentalId,
-        bikeId: createdBike.id!,
-        customerName: 'Alice',
-        startTime: createdAt,
-        endTime: createdAt.add(const Duration(minutes: 120)),
-        durationMinutes: 120,
-        pricePerUnit: 150,
-        totalAmount: 18000,
-        status: 'COMPLETED',
-        notes: 'daily rental',
-        createdAt: createdAt,
-        updatedAt: createdAt,
-      );
+        final completedRental = RentalEntity(
+          id: rentalId,
+          bikeId: createdBike.id!,
+          customerName: 'Alice',
+          startTime: createdAt,
+          endTime: createdAt.add(const Duration(minutes: 120)),
+          durationMinutes: 120,
+          pricePerUnit: 150,
+          totalAmount: 18000,
+          status: 'COMPLETED',
+          notes: 'daily rental',
+          createdAt: createdAt,
+          updatedAt: createdAt,
+        );
 
-      await rentalRepo.updateRental(completedRental);
-      final stats = await rentalRepo.getHistoryStats();
-      expect(stats.completedRentals, 1);
-      expect(stats.totalIncome, 18000);
-      expect(stats.averageDurationMinutes, 120);
+        await rentalRepo.updateRental(completedRental);
+        final stats = await rentalRepo.getHistoryStats();
+        expect(stats.completedRentals, 1);
+        expect(stats.totalIncome, 18000);
+        expect(stats.averageDurationMinutes, 120);
 
-      await bikeRepo.deleteBike(createdBike.id!);
-      await rentalRepo.deleteRental(rentalId);
-      await settingsRepo.deleteSettings();
+        await bikeRepo.deleteBike(createdBike.id!);
+        await rentalRepo.deleteRental(rentalId);
+        await settingsRepo.deleteSettings();
 
-      expect(await bikeRepo.getBikeById(createdBike.id!), isNull);
-      expect(await rentalRepo.getRentalById(rentalId), isNull);
-      expect(await settingsRepo.getSettings(), isNull);
-    });
+        expect(await bikeRepo.getBikeById(createdBike.id!), isNull);
+        expect(await rentalRepo.getRentalById(rentalId), isNull);
+        expect(await settingsRepo.getSettings(), isNull);
+      },
+    );
   });
 
   group('backup, restore, and export service coverage', () {
-    test('creates backup metadata, validates the backup, and restores safely', () async {
-      await _resetDatabase();
+    test(
+      'creates backup metadata, validates the backup, and restores safely',
+      () async {
+        await _resetDatabase();
 
-      final settingsRepo = SettingsRepositoryImpl(database: AppDatabase.instance);
-      final bikeRepo = BikeRepositoryImpl(database: AppDatabase.instance);
-      final rentalRepo = RentalRepositoryImpl(database: AppDatabase.instance);
+        final settingsRepo = SettingsRepositoryImpl(
+          database: AppDatabase.instance,
+        );
+        final bikeRepo = BikeRepositoryImpl(database: AppDatabase.instance);
+        final rentalRepo = RentalRepositoryImpl(database: AppDatabase.instance);
 
-      final createdAt = DateTime.utc(2025, 1, 3, 12, 0, 0);
-      final settings = SettingsEntity(
-        businessName: 'Lakeview Bikes',
-        currency: 'ETB',
-        rentalUnit: 'Hour',
-        defaultPrice: 180,
-        phoneNumber: '0911111111',
-        address: 'Dire Dawa',
-        createdAt: createdAt,
-        updatedAt: createdAt,
-      );
-      await settingsRepo.saveSettings(settings);
-
-      final bike = BikeEntity(
-        bikeId: 'BK-200',
-        availabilityStatus: 'AVAILABLE',
-        note: 'Ready to rent',
-        createdAt: createdAt,
-        updatedAt: createdAt,
-      );
-      final bikeId = await bikeRepo.createBike(bike);
-
-      await rentalRepo.createRental(
-        RentalEntity(
-          bikeId: bikeId,
-          customerName: 'Bob',
-          startTime: createdAt,
-          durationMinutes: 30,
-          pricePerUnit: 180,
-          totalAmount: 5400,
-          status: 'ACTIVE',
+        final createdAt = DateTime.utc(2025, 1, 3, 12, 0, 0);
+        final settings = SettingsEntity(
+          businessName: 'Lakeview Bikes',
+          currency: 'ETB',
+          rentalUnit: 'Hour',
+          defaultPrice: 180,
+          phoneNumber: '0911111111',
+          address: 'Dire Dawa',
           createdAt: createdAt,
           updatedAt: createdAt,
-        ),
-      );
+        );
+        await settingsRepo.saveSettings(settings);
 
-      final testRoot = await Directory.systemTemp.createTemp('bkr_backup_root_');
-      SharedPreferences.setMockInitialValues({
-        'backup_location_root': testRoot.path,
-      });
+        final bike = BikeEntity(
+          bikeId: 'BK-200',
+          availabilityStatus: 'AVAILABLE',
+          note: 'Ready to rent',
+          createdAt: createdAt,
+          updatedAt: createdAt,
+        );
+        final bikeId = await bikeRepo.createBike(bike);
 
-      final backupService = BackupService();
-      final backupResult = await backupService.createBackup();
-      expect(backupResult.success, isTrue, reason: backupResult.message);
-      expect(backupResult.filePath, isNotNull);
-
-      final backupFile = File(backupResult.filePath!);
-      expect(await backupFile.exists(), isTrue);
-
-      final metadataFile = File(
-        backupFile.path.replaceAll('.db', '_metadata.json'),
-      );
-      expect(await metadataFile.exists(), isTrue);
-
-      final validationError = await BackupValidationService.instance
-          .validateBackupFile(backupFile.path);
-      expect(validationError, isNull);
-
-      await AppDatabase.instance.close();
-
-      final restoreService = RestoreService();
-      final restoreResult = await restoreService.restoreFromBackup(
-        backupFile.path,
-      );
-      expect(restoreResult.success, isTrue, reason: restoreResult.message);
-
-      await AppDatabase.instance.database;
-
-      final persisted = await settingsRepo.getSettings();
-      expect(persisted?.businessName, 'Lakeview Bikes');
-
-      await testRoot.delete(recursive: true);
-    });
-
-    test('generates export files with stable naming and writeable data', () async {
-      final exportSummary = ExportSummary(
-        totalIncome: 1250,
-        completedRentals: 2,
-        activeRentals: 1,
-        averageDuration: 75,
-        mostUsedBike: 'BK-200',
-      );
-
-      final exportData = ExportData(
-        businessName: 'Lakeview Bikes',
-        reportType: ReportType.daily,
-        generatedDate: DateTime.utc(2025, 2, 5),
-        phoneNumber: '0911000000',
-        address: 'Addis Ababa',
-        summary: exportSummary,
-        rentals: [
-          ExportRental(
-            bikeId: 'BK-200',
+        await rentalRepo.createRental(
+          RentalEntity(
+            bikeId: bikeId,
             customerName: 'Bob',
-            startTime: DateTime.utc(2025, 2, 5, 9),
-            endTime: DateTime.utc(2025, 2, 5, 10),
-            duration: 60,
+            startTime: createdAt,
+            durationMinutes: 30,
             pricePerUnit: 180,
-            totalAmount: 180,
-            status: 'COMPLETED',
+            totalAmount: 5400,
+            status: 'ACTIVE',
+            createdAt: createdAt,
+            updatedAt: createdAt,
           ),
-        ],
-        bikeStatistics: [
-          ExportBikeStatistic(
-            bikeId: 'BK-200',
-            totalRentals: 1,
-            totalRentalTime: 60,
-            revenueGenerated: 180,
-            currentStatus: 'AVAILABLE',
-          ),
-        ],
-      );
+        );
 
-      final pdfFile = await PdfExportService.instance.generatePdf(exportData);
-      final excelFile = await ExcelExportService.instance.generateExcel(
-        exportData,
-      );
+        final testRoot = await Directory.systemTemp.createTemp(
+          'bkr_backup_root_',
+        );
+        SharedPreferences.setMockInitialValues({
+          'backup_location_root': testRoot.path,
+        });
 
-      expect(pdfFile.existsSync(), isTrue);
-      expect(excelFile.existsSync(), isTrue);
-      expect(pdfFile.path.endsWith('.pdf'), isTrue);
-      expect(excelFile.path.endsWith('.xlsx'), isTrue);
+        final backupService = BackupService();
+        final backupResult = await backupService.createBackup();
+        expect(backupResult.success, isTrue, reason: backupResult.message);
+        expect(backupResult.filePath, isNotNull);
 
-      final documentsDirectory = await FileService.instance
-          .getApplicationDocumentsDirectory();
-      expect(documentsDirectory.existsSync(), isTrue);
+        final backupFile = File(backupResult.filePath!);
+        expect(await backupFile.exists(), isTrue);
 
-      await pdfFile.delete();
-      await excelFile.delete();
-    });
+        final metadataFile = File(
+          backupFile.path.replaceAll('.db', '_metadata.json'),
+        );
+        expect(await metadataFile.exists(), isTrue);
+
+        final validationError = await BackupValidationService.instance
+            .validateBackupFile(backupFile.path);
+        expect(validationError, isNull);
+
+        await AppDatabase.instance.close();
+
+        final restoreService = RestoreService();
+        final restoreResult = await restoreService.restoreFromBackup(
+          backupFile.path,
+        );
+        expect(restoreResult.success, isTrue, reason: restoreResult.message);
+
+        await AppDatabase.instance.database;
+
+        final persisted = await settingsRepo.getSettings();
+        expect(persisted?.businessName, 'Lakeview Bikes');
+
+        await testRoot.delete(recursive: true);
+      },
+    );
+
+    test(
+      'generates export files with stable naming and writeable data',
+      () async {
+        final exportSummary = ExportSummary(
+          totalIncome: 1250,
+          completedRentals: 2,
+          activeRentals: 1,
+          averageDuration: 75,
+          mostUsedBike: 'BK-200',
+        );
+
+        final exportData = ExportData(
+          businessName: 'Lakeview Bikes',
+          reportType: ReportType.daily,
+          generatedDate: DateTime.utc(2025, 2, 5),
+          phoneNumber: '0911000000',
+          address: 'Addis Ababa',
+          summary: exportSummary,
+          rentals: [
+            ExportRental(
+              bikeId: 'BK-200',
+              customerName: 'Bob',
+              startTime: DateTime.utc(2025, 2, 5, 9),
+              endTime: DateTime.utc(2025, 2, 5, 10),
+              duration: 60,
+              pricePerUnit: 180,
+              totalAmount: 180,
+              status: 'COMPLETED',
+            ),
+          ],
+          bikeStatistics: [
+            ExportBikeStatistic(
+              bikeId: 'BK-200',
+              totalRentals: 1,
+              totalRentalTime: 60,
+              revenueGenerated: 180,
+              currentStatus: 'AVAILABLE',
+            ),
+          ],
+        );
+
+        final pdfFile = await PdfExportService.instance.generatePdf(exportData);
+        final excelFile = await ExcelExportService.instance.generateExcel(
+          exportData,
+        );
+
+        expect(pdfFile.existsSync(), isTrue);
+        expect(excelFile.existsSync(), isTrue);
+        expect(pdfFile.path.endsWith('.pdf'), isTrue);
+        expect(excelFile.path.endsWith('.xlsx'), isTrue);
+
+        final documentsDirectory = await FileService.instance
+            .getApplicationDocumentsDirectory();
+        expect(documentsDirectory.existsSync(), isTrue);
+
+        await pdfFile.delete();
+        await excelFile.delete();
+      },
+    );
   });
 }
 

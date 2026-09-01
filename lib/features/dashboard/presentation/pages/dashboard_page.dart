@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/widgets/empty_state.dart';
 import '../../../rentals/domain/entities/rental_entity.dart';
+import '../../../settings/presentation/providers/money_visibility_provider.dart';
 import '../providers/dashboard_providers.dart';
 
 class DashboardPage extends ConsumerStatefulWidget {
@@ -14,8 +15,6 @@ class DashboardPage extends ConsumerStatefulWidget {
 }
 
 class _DashboardPageState extends ConsumerState<DashboardPage> {
-  bool _showIncome = true;
-
   @override
   void initState() {
     super.initState();
@@ -29,6 +28,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(dashboardControllerProvider);
+    final showIncome = ref.watch(moneyVisibilityProvider);
     final greeting = formatGreeting(DateTime.now());
 
     return Scaffold(
@@ -96,9 +96,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                   availableBikes: state.availableBikes,
                   activeRentals: state.activeRentalsCount,
                   currency: state.settings?.currency ?? 'ETB',
-                  showIncome: _showIncome,
-                  onToggleIncome: () =>
-                      setState(() => _showIncome = !_showIncome),
+                  showIncome: showIncome,
+                  onToggleIncome: () => ref
+                      .read(moneyVisibilityProvider.notifier)
+                      .toggleVisibility(),
                 ),
               const SizedBox(height: 24),
               Text(

@@ -140,7 +140,9 @@ class RestoreService {
       }
 
       final tempDir = Directory.systemTemp;
-      final emergencyDir = Directory(p.join(tempDir.path, 'BikeRentalEmergencyBackups'));
+      final emergencyDir = Directory(
+        p.join(tempDir.path, 'BikeRentalEmergencyBackups'),
+      );
       if (!await emergencyDir.exists()) {
         await emergencyDir.create(recursive: true);
       }
